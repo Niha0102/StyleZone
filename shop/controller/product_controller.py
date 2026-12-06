@@ -1,8 +1,6 @@
-from itertools import product
-
-from django.http import request
-from django.shortcuts import render
 from decimal import Decimal
+from django.core.paginator import Paginator
+from django.shortcuts import render
 from shop.dao.implementation.product_dao import ProductDAO
 from shop.model.product_model import Product
 
@@ -16,40 +14,34 @@ def product_list(request):
     color = request.GET.get('color')
     price_range = request.GET.get('price_range')
     sort = request.GET.get('sort')
+    page_number = request.GET.get('page', 1)
 
-
-    # Colours
-
+    # Colours: only non-empty, distinct colors
     colors = list(
-        Product.objects.values_list(
+        Product.objects.filter(
+            base_color__isnull=False
+        ).exclude(
+            base_color=''
+        ).values_list(
             'base_color',
             flat=True
         ).distinct().order_by('base_color')
     )
 
-
-    # Start with all products
-
-    products = dao.get_all_products()
-
-
-    # Category filter
-
+    # Target category directly instead of querying all products first
     if category == 'women':
-
         products = dao.get_products_by_category(1)
-
     elif category == 'men':
-
         products = dao.get_products_by_category(3)
-
     elif category == 'indian':
-
         products = dao.get_products_by_category(2)
-
     elif category == 'bestseller':
-
         products = dao.get_best_seller_products()
+    else:
+        products = dao.get_all_products()
+
+    # Defer heavy unused description field on product listing
+    products = products.defer('description')
 
 
     # Search filter
@@ -133,12 +125,17 @@ def product_list(request):
 
         products = products.order_by('product_id')
 
-  
+    # Pagination: 20 products per page
+    paginator = Paginator(products, 20)
+    page_obj = paginator.get_page(page_number)
+
     return render(
         request,
         'shop/products.html',
         {
-            'products': products,
+            'products': page_obj,
+            'page_obj': page_obj,
+            'category': category,
             'search': search,
             'color': color,
             'price_range': price_range,

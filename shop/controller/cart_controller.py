@@ -1,6 +1,6 @@
 from django.http import JsonResponse
 from django.shortcuts import render
-
+from shop.model.product_model import Product
 from shop.dao.implementation.cart_dao import CartDAO
 from shop.dao.implementation.product_dao import ProductDAO
 from shop.model.cart_item_model import CartItem
@@ -95,22 +95,25 @@ def cart(request):
             }
         )
 
-    cart_items = cart_dao.get_cart_items(
+    cart_items = list(cart_dao.get_cart_items(
         user_cart.cart_id
-    )
+    ))
 
     cart_products = []
 
-    for item in cart_items:
-
-        product = product_dao.get_product_by_id(
-            item.product_id
-        )
-
-        cart_products.append({
-            "cart_item": item,
-            "product": product
-        })
+    if cart_items:
+        product_ids = [item.product_id for item in cart_items]
+        products_map = {
+            p.product_id: p
+            for p in Product.objects.filter(product_id__in=product_ids).defer('description')
+        }
+        for item in cart_items:
+            product = products_map.get(item.product_id)
+            if product:
+                cart_products.append({
+                    "cart_item": item,
+                    "product": product
+                })
 
     return render(
         request,

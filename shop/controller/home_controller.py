@@ -9,7 +9,7 @@ def home(request):
 
     best_sellers = Product.objects.filter(
         product_id__in=[122, 79, 88, 58]
-    )
+    ).defer('description')[:4]
 
     women_products = dao.get_products_by_category(1).exclude(
         product_name__icontains="Elegant Everyday Dress"
@@ -17,11 +17,11 @@ def home(request):
         product_name__icontains="Effortless Style Dress"
     ).exclude(
         product_name__icontains="Classic Casual Top"
-    )
+    ).defer('description')[:4]
 
-    indian_products = dao.get_products_by_category(2)
+    indian_products = dao.get_products_by_category(2).defer('description')[:4]
 
-    men_products = dao.get_products_by_category(3)
+    men_products = dao.get_products_by_category(3).defer('description')[:4]
 
     return render(request, 'shop/home.html', {
         'best_sellers': best_sellers,

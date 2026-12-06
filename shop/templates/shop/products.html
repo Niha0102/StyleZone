@@ -12,6 +12,7 @@
     <title>StyleZone - Shop</title>
 
     <link rel="stylesheet" href="{% static 'shop/css/style.css' %}">
+    <script src="{% static 'shop/js/lucide.min.js' %}" defer></script>
 
 </head>
 
@@ -25,7 +26,7 @@
 
 <header class="navbar">
 
-    <a href="/" class="back-button">
+    <a href="{% url 'home' %}" class="back-button">
         ← Back
     </a>
 
@@ -35,7 +36,7 @@
 
     <nav>
 
-        <a href="/">
+        <a href="{% url 'home' %}">
             Home
         </a>
 
@@ -373,6 +374,10 @@
                     <img
                         src="{% static 'shop/' %}{{ product.image_url }}"
                         alt="{{ product.product_name }}"
+                        width="600"
+                        height="750"
+                        loading="lazy"
+                        decoding="async"
                     >
 
                 </a>
@@ -447,6 +452,30 @@
 
 </main>
 
+{% if page_obj.has_other_pages %}
+<nav class="pagination-container" aria-label="Product pages">
+    <div class="pagination">
+        {% if page_obj.has_previous %}
+            <a href="?{% if category %}category={{ category }}&{% endif %}{% if search %}search={{ search }}&{% endif %}{% if color %}color={{ color }}&{% endif %}{% if price_range %}price_range={{ price_range }}&{% endif %}{% if sort %}sort={{ sort }}&{% endif %}page={{ page_obj.previous_page_number }}" class="page-btn prev-btn">← Previous</a>
+        {% endif %}
+
+        <div class="page-numbers">
+            {% for num in page_obj.paginator.page_range %}
+                {% if page_obj.number == num %}
+                    <span class="page-num active">{{ num }}</span>
+                {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
+                    <a href="?{% if category %}category={{ category }}&{% endif %}{% if search %}search={{ search }}&{% endif %}{% if color %}color={{ color }}&{% endif %}{% if price_range %}price_range={{ price_range }}&{% endif %}{% if sort %}sort={{ sort }}&{% endif %}page={{ num }}" class="page-num">{{ num }}</a>
+                {% endif %}
+            {% endfor %}
+        </div>
+
+        {% if page_obj.has_next %}
+            <a href="?{% if category %}category={{ category }}&{% endif %}{% if search %}search={{ search }}&{% endif %}{% if color %}color={{ color }}&{% endif %}{% if price_range %}price_range={{ price_range }}&{% endif %}{% if sort %}sort={{ sort }}&{% endif %}page={{ page_obj.next_page_number }}" class="page-btn next-btn">Next →</a>
+        {% endif %}
+    </div>
+</nav>
+{% endif %}
+
 
 
 <!-- ================================
@@ -462,6 +491,17 @@
 
 
 <script src="{% static 'shop/js/script.js' %}"></script>
+<script>
+    if (typeof lucide !== 'undefined') {
+        lucide.createIcons();
+    } else {
+        document.addEventListener('DOMContentLoaded', function() {
+            if (typeof lucide !== 'undefined') {
+                lucide.createIcons();
+            }
+        });
+    }
+</script>
 
 </body>
 

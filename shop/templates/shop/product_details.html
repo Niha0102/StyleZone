@@ -45,7 +45,7 @@
 
         <nav>
 
-            <a href="/">
+            <a href="{% url 'home' %}">
                 Home
             </a>
 
@@ -105,6 +105,10 @@
                 <img
                     src="{% static 'shop/' %}{{ product.image_url }}"
                     alt="{{ product.product_name }}"
+                    width="600"
+                    height="750"
+                    fetchpriority="high"
+                    decoding="async"
                 >
 
             </div>

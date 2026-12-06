@@ -6384,3 +6384,60 @@ body {
         margin-right: auto !important;
     }
 }
+
+/* ================================
+   Pagination
+================================ */
+.pagination-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin: 40px auto 60px;
+    padding: 0 20px;
+}
+
+.pagination {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    justify-content: center;
+}
+
+.pagination .page-btn,
+.pagination .page-num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 40px;
+    height: 40px;
+    padding: 0 14px;
+    font-size: 13px;
+    font-weight: 500;
+    text-decoration: none;
+    color: #171717;
+    background-color: #ffffff;
+    border: 1px solid #e5e5e5;
+    border-radius: 4px;
+    transition: all 0.2s ease;
+}
+
+.pagination .page-btn:hover,
+.pagination .page-num:hover {
+    border-color: #171717;
+    background-color: #f9f9f9;
+}
+
+.pagination .page-num.active {
+    background-color: #171717;
+    color: #ffffff;
+    border-color: #171717;
+    font-weight: 600;
+    cursor: default;
+}
+
+.pagination .page-numbers {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+}

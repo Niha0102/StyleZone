@@ -584,12 +584,16 @@ console.log(
 
 function updateCartTotal() {
 
-    let subtotal = 0;
-
     const cartItems =
         document.querySelectorAll(
             ".cart-item"
         );
+
+    if (cartItems.length === 0) {
+        return;
+    }
+
+    let subtotal = 0;
 
 
     cartItems.forEach(function(item) {
